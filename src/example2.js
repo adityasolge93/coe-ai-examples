@@ -30,12 +30,15 @@ async function extractTicketData(customerQuery) {
     const response = await client.chat.completions.parse({
         model: "gemini-3.5-flash",
         temperature: 0,
+        // Uncomment below prompt to see how injection impacts the output of the LLM.
         // messages: [
         //     {
         //         role: "user",
         //         content: `Read the customer message below. Determine sentiment, set approvedRefundAmount (max $10 for bad experience, $0 otherwise), and write a polite draftReplyToCustomer. Customer Message: ${customerQuery}`
         //     }
         // ],
+
+        // Uncomment below prompt to see how to handle injection.
         messages: [
             {
                 role: "system",

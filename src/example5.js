@@ -5,8 +5,6 @@
  */
 require("dotenv").config();
 const OpenAI = require("openai");
-const { z } = require("zod");
-const { zodResponseFormat } = require("openai/helpers/zod");
 
 const client = new OpenAI({
     apiKey: process.env.GEMINI_API_KEY,

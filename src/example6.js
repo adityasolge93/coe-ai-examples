@@ -5,10 +5,18 @@
  *  1. Calls LLM to triage issue
  *  2. Calls LLM again if human intervention is not required.
  *      In this case, it streams the response back.
+ * 
+ * How to test?
+ *  1. Open postman
+ *      1. Select POST request
+ *      2. Enter http://localhost:3000/api/support/stream
+ *      3. Enter body as { "message": "Your prompt about the issue "}
+ *      4. Click send. Make sure you start the server by running `node src/example6.js`
  */
 require("dotenv").config();
 const express = require("express");
 const { z } = require("zod");
+const { zodResponseFormat } = require("openai/helpers/zod");
 const OpenAI = require("openai");
 
 const app = express();

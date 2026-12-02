@@ -25,6 +25,8 @@ app.use(express.json()); // Middleware to convert JSON string into JS Object.
 const client = new OpenAI({
     apiKey: process.env.GEMINI_API_KEY,
     baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    timeout: 15000, // Fail fast in 15s instead of waiting 10 minutes
+    maxRetries: 1
 });
 
 const TriageSchema = z.object({
@@ -34,6 +36,7 @@ const TriageSchema = z.object({
 });
 
 async function triageMessage(message) {
+    console.log('Traiging Issue');
     const response = await client.chat.completions.parse({
         model: "gemini-3.5-flash",
         temperature: 0.0,
@@ -50,6 +53,7 @@ async function triageMessage(message) {
         response_format: zodResponseFormat(TriageSchema, "triage")
     });
 
+    console.log('Traiging Issue completed');
     return response.choices[0].message.parsed;
 }
 

@@ -26,7 +26,7 @@ const TOOL_REGISTRY = {
             email: z.string().email().describe("Customer's registered email address"),
         }),
         execute: async ({ email }) => {
-            return CUSTOMERS[email.toLowerCase()] || { error: "Customer with given email not found" }
+            return CUSTOMERS[email] || { error: "Customer with given email not found" }
         }
     },
 
@@ -72,7 +72,9 @@ async function runSupportAgent(query) {
                 "You are an autonomous Customer Support Agent",
                 "Use your tools step-by-step to investigate and resolve customer billing issues.",
                 "Never guess invoice IDs or customer IDs - always look them up first",
-                "If a policy blocks an action, explain clearly to the customer that it has been queued for human review"
+                "If a policy blocks an action, explain clearly to the customer that it has been queued for human review",
+                "Do not assume email id or invoice id unless customer mention it in the prompt",
+                "If the email of the user not present in the prompt, do not attempt to make tool call"
             ].join(" ")
         },
         {
@@ -86,7 +88,7 @@ async function runSupportAgent(query) {
         console.log(`\n-- AGENT STEP ${step}/${MAX_STEPS}`);
 
         const response = await client.chat.completions.create({
-            model: "gemini-3.5-flash",
+            model: "gemini-3.5-flash-lite",
             temperature: 0,
             messages,
             tools: toolDefinitions
@@ -116,7 +118,7 @@ async function runSupportAgent(query) {
 
                 const rawArgs = JSON.parse(call.function.arguments);
                 const validatedArgs = tool.schema.parse(rawArgs);
-                toolOutput = tool.execute(validatedArgs);
+                toolOutput = await tool.execute(validatedArgs);
             } catch (error) {
                 toolOutput = { error: error };
             }
@@ -136,7 +138,7 @@ async function runSupportAgent(query) {
     throw new Error(`Agent Aborted: Exceeded maximum step limit ${MAX_STEPS}`);
 };
 
-runSupportAgent("Hi, I'm John (john@example.com). I noticed I got charged $2500 twice this month! Can you please refund the duplicate charge?")
+runSupportAgent("Hi, I'm Aditya. I noticed I got charged $2500 twice this month! Can you please refund the duplicate charge?")
     .then(response => {
         console.log(`\n Completed in ${response.stepsTaken} steps.`);
         console.log(`Customer Response: \n ${response.answer}`)

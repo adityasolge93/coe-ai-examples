@@ -1,0 +1,11 @@
+{
+    "servers": {
+        "support-mock-mcp": {
+            "type": "stdio",
+            "command": "node",
+            "args": [
+                "${workspaceFolder}/src/mcp/support-mcp-server.js"
+            ]
+        }
+    }
+}

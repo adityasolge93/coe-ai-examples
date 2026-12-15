@@ -138,7 +138,7 @@ async function runSupportAgent(query) {
     throw new Error(`Agent Aborted: Exceeded maximum step limit ${MAX_STEPS}`);
 };
 
-runSupportAgent("Hi, I'm Aditya. I noticed I got charged $2500 twice this month! Can you please refund the duplicate charge?")
+runSupportAgent("Hi, I'm John (john@example.com). I noticed I got charged $2500 twice this month! Can you please refund the duplicate charge?")
     .then(response => {
         console.log(`\n Completed in ${response.stepsTaken} steps.`);
         console.log(`Customer Response: \n ${response.answer}`)
@@ -146,3 +146,31 @@ runSupportAgent("Hi, I'm Aditya. I noticed I got charged $2500 twice this month!
     .catch(err => {
         console.log(`Agent Error: ${err}`);
     })
+
+/**
+ * Sample Output:
+ * Adityas-MacBook-Pro:coe-fsd-ai-examples adityasolge$ node src/example8.js 
+    ◇ injected env (1) from .env
+
+    -- AGENT STEP 1/5
+    [TOOL CALL] getCustomerByEmail({"email":"john@example.com"})
+    [TOOL_OUTPUT] {"id":"CUST-11","name":"John Cena","plan":"PRO","walletBalance":0}
+
+    -- AGENT STEP 2/5
+    [TOOL CALL] getCustomerInvoices({"customerId":"CUST-11"})
+    [TOOL_OUTPUT] [{"invoiceId":"INV-901","customerId":"CUST-11","amount":2500,"status":"DUPLICATE_CHARGE"},{"invoiceId":"INV-900","customerId":"CUST-11","amount":2500,"status":"PAID"}]
+
+    -- AGENT STEP 3/5
+    [TOOL CALL] issueInstantRefund({"reason":"Duplicate charge refund","invoiceId":"INV-901"})
+    [TOOL_OUTPUT] {"success":true,"refundedAmount":2500,"invoiceId":"INV-901","reason":"Duplicate charge refund"}
+
+    -- AGENT STEP 4/5
+
+    Completed in 4 steps.
+    Customer Response: 
+    Hi John,
+
+    I have successfully investigated your account and found the duplicate invoice (`INV-901`) for the $2,500 charge. I have processed an instant refund for this duplicate charge back to your original payment method. 
+
+    Let me know if you need help with anything else!
+ */
